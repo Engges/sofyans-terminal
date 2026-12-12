@@ -48,6 +48,31 @@
         ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: #334155; }
         .tabs-scroll-bar::-webkit-scrollbar { height: 3px; }
+        /* Header NOC Telemetry Animations */
+        @keyframes headerCyberSweep {
+            0% { transform: translateX(-100%); opacity: 0.2; }
+            50% { opacity: 0.95; }
+            100% { transform: translateX(300%); opacity: 0.2; }
+        }
+        @keyframes pulseRing {
+            0% { transform: scale(0.85); opacity: 0.85; }
+            70% { transform: scale(1.9); opacity: 0; }
+            100% { transform: scale(1.9); opacity: 0; }
+        }
+        @keyframes eqBar {
+            0%, 100% { transform: scaleY(0.35); }
+            50% { transform: scaleY(1); }
+        }
+        .noc-sweep-beam {
+            animation: headerCyberSweep 4.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+        .noc-beacon-ring {
+            animation: pulseRing 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+        .noc-eq-bar {
+            transform-origin: bottom;
+            animation: eqBar 1.2s ease-in-out infinite;
+        }
         @media (max-width: 640px) {
             input, select, textarea { font-size: 16px !important; }
             #export-script-input, #rsc-workspace-source, #rsc-workspace-fixed,
@@ -77,6 +102,9 @@
             #toast-container,
             #cmd-palette-modal {
                 display: none !important;
+            }
+            .noc-sweep-beam, .noc-beacon-ring, .noc-eq-bar {
+                animation: none !important;
             }
             main,
             #right-tools-panel,
@@ -111,19 +139,36 @@
 <body class="bg-noc-bg text-slate-200 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
 
     <!-- TOP NOC TELEMETRY HEADER -->
-    <header class="bg-noc-panel border-b border-noc-border px-2.5 sm:px-3 py-2 shrink-0 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2 z-20">
+    <header class="relative overflow-hidden bg-noc-panel border-b border-noc-border px-2.5 sm:px-3 py-2 shrink-0 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2 z-20">
+        <!-- Animated Top Cyber Light Sweep -->
+        <div class="pointer-events-none absolute top-0 left-0 right-0 h-[2px] overflow-hidden bg-slate-800/40">
+            <div class="noc-sweep-beam w-1/3 h-full bg-gradient-to-r from-transparent via-cyan-400 to-emerald-400 shadow-[0_0_10px_#06b6d4]"></div>
+        </div>
+
         <!-- Brand & Multi-Router Profile Switcher -->
         <div class="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto min-w-0">
-            <div class="flex items-center gap-2 shrink-0">
-                <div class="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-noc-cyan shadow-inner">
-                    <i data-lucide="terminal-square" class="w-4 h-4"></i>
+            <div class="flex items-center gap-2 shrink-0 group">
+                <div class="relative w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-noc-cyan shadow-inner transition-transform duration-300 group-hover:scale-105 group-hover:border-cyan-400">
+                    <i data-lucide="terminal-square" class="w-4 h-4 transition-transform duration-300 group-hover:rotate-6"></i>
+                    <span class="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+                        <span class="noc-beacon-ring absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-noc-emerald border border-noc-panel"></span>
+                    </span>
                 </div>
                 <div>
                     <div class="flex items-center gap-1.5">
-                        <h1 class="font-mono font-bold text-xs sm:text-sm tracking-wider text-white">SOFYAN'S TERMINAL</h1>
+                        <h1 class="font-mono font-bold text-xs sm:text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-100 to-cyan-300">SOFYAN'S TERMINAL</h1>
                         <span class="px-1.5 py-0.5 text-[9px] font-mono rounded bg-cyan-500/15 text-noc-cyan border border-cyan-500/30">NOC v3.0</span>
                     </div>
-                    <p class="text-[10px] text-slate-400 font-mono hidden sm:block">MikroTik Audit, Provisioning & Field Ops</p>
+                    <div class="hidden sm:flex items-center gap-2 text-[10px] text-slate-400 font-mono">
+                        <span>MikroTik Audit, Provisioning & Field Ops</span>
+                        <span class="inline-flex items-end gap-[2px] h-2.5 px-1" title="NOC Telemetry Pulse Active">
+                            <span class="noc-eq-bar w-[2px] h-full bg-noc-cyan rounded-full" style="animation-delay:0s"></span>
+                            <span class="noc-eq-bar w-[2px] h-full bg-noc-emerald rounded-full" style="animation-delay:0.2s"></span>
+                            <span class="noc-eq-bar w-[2px] h-full bg-noc-cyan rounded-full" style="animation-delay:0.4s"></span>
+                            <span class="noc-eq-bar w-[2px] h-full bg-amber-400 rounded-full" style="animation-delay:0.15s"></span>
+                        </span>
+                    </div>
                 </div>
             </div>
 
@@ -564,7 +609,7 @@
                                     class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-emerald-400">
                             </div>
                             <div class="col-span-2">
-                                <label class="block text-[10px] text-slate-400 mb-0.5">Default Profile Rate-Limit (Rx/Tx)</label>
+                                <label class="block text-[10px] text-slate-400 mb-0.5">Default Rate-Limit PPPoE (Upload/Download)</label>
                                 <input type="text" id="bc-pppoe-rate" value="10M/10M" oninput="generateBasicConfig()"
                                     class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-amber-300">
                             </div>
@@ -572,23 +617,18 @@
                     </div>
                 </div>
 
-                <!-- Output Skrip Basic Config -->
-                <div class="flex-1 flex flex-col bg-noc-bg border border-cyan-500/30 rounded-lg p-3 min-h-[210px]">
+                <!-- Generated Basic Config Output -->
+                <div class="flex-1 flex flex-col bg-noc-bg border border-amber-500/30 rounded-lg p-3 min-h-[210px]">
                     <div class="flex items-center justify-between gap-2 mb-2">
-                        <span class="text-xs font-mono font-semibold text-white flex items-center gap-1.5">
-                            <i data-lucide="terminal" class="w-3.5 h-3.5 text-noc-cyan"></i>
-                            Skrip Basic Config (.RSC)
-                        </span>
+                        <span class="text-xs font-mono font-semibold text-white">Output Skrip Basic Config (.RSC)</span>
                         <div class="flex items-center gap-1.5">
                             <button onclick="copyBasicConfigToClipboard()"
-                                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-noc-border text-slate-200 font-mono text-[11px] flex items-center gap-1 transition cursor-pointer">
-                                <i data-lucide="copy" class="w-3 h-3 text-noc-cyan"></i>
-                                <span>Copy</span>
+                                class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-noc-border text-noc-cyan font-mono text-[11px] flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="copy" class="w-3 h-3"></i> Copy
                             </button>
                             <button onclick="downloadBasicConfigRsc()"
-                                class="px-2.5 py-1 rounded-lg bg-noc-cyan hover:bg-cyan-400 text-slate-950 font-mono font-bold text-[11px] flex items-center gap-1 transition cursor-pointer">
-                                <i data-lucide="download" class="w-3 h-3"></i>
-                                <span>Download .RSC</span>
+                                class="px-2.5 py-1 rounded bg-noc-amber hover:bg-amber-400 text-slate-950 font-mono font-bold text-[11px] flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="download" class="w-3 h-3"></i> Download .RSC
                             </button>
                         </div>
                     </div>
@@ -603,18 +643,17 @@
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-semibold text-noc-cyan flex items-center gap-1.5">
                             <i data-lucide="users-round" class="w-3.5 h-3.5"></i>
-                            Bulk PPPoE Secret & Hotspot Voucher Generator
+                            Generator Massal PPPoE Secret / Hotspot User
                         </span>
-                        <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/10 text-noc-cyan border border-cyan-500/30">Batch .RSC</span>
+                        <span class="text-[10px] text-slate-500">Batch Provisioning</span>
                     </div>
-
                     <div class="grid grid-cols-2 gap-2 text-[11px]">
                         <div>
                             <label class="block text-[10px] text-slate-400 mb-0.5">Tipe Layanan</label>
                             <select id="bulk-type" onchange="generateBulkUsers()"
                                 class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-white">
-                                <option value="pppoe" selected>PPPoE Secrets (/ppp secret)</option>
-                                <option value="hotspot">Hotspot Users (/ip hotspot user)</option>
+                                <option value="pppoe" selected>PPPoE Secret (/ppp secret)</option>
+                                <option value="hotspot">Hotspot Voucher (/ip hotspot user)</option>
                             </select>
                         </div>
                         <div>
@@ -783,64 +822,62 @@
                             <input type="text" id="nt-lb-gw2" value="192.168.2.1" oninput="generateLoadBalanceScript()" class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-cyan-300">
                         </div>
                         <div class="col-span-2">
-                            <label class="block text-[10px] text-slate-400">Interface LAN / Bridge Pelanggan</label>
+                            <label class="block text-[10px] text-slate-400">Interface LAN / Bridge</label>
                             <input type="text" id="nt-lb-lan" value="bridge-lan" oninput="generateLoadBalanceScript()" class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-emerald-400">
                         </div>
                     </div>
-                    <div class="flex justify-end">
-                        <button onclick="copyLbScript()" class="px-2.5 py-1 rounded bg-noc-cyan text-slate-950 font-bold text-[11px] flex items-center gap-1 cursor-pointer">
-                            <i data-lucide="copy" class="w-3 h-3"></i> Copy Skrip PCC
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="text-[10px] text-slate-400">Output Skrip PCC & Recursive Route:</span>
+                        <button onclick="copyLbScript()" class="px-2.5 py-1 rounded bg-noc-amber text-slate-950 font-bold text-[11px] flex items-center gap-1 cursor-pointer">
+                            <i data-lucide="copy" class="w-3 h-3"></i> Copy LB Script
                         </button>
                     </div>
-                    <textarea id="nt-lb-output" rows="8" readonly class="w-full bg-[#060911] border border-noc-border rounded p-2 text-[10px] text-emerald-400 resize-none"></textarea>
+                    <textarea id="nt-lb-output" rows="9" readonly class="w-full bg-[#060911] border border-noc-border rounded p-2 text-[11px] text-emerald-400 resize-none"></textarea>
                 </div>
 
-                <!-- Tool 3: Bandwidth Burst & Queue Calculator -->
+                <!-- Tool 3: Queue Burst Calculator -->
                 <div id="nt-panel-burst" class="hidden bg-noc-bg border border-noc-border rounded-lg p-3 space-y-2.5 font-mono">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-noc-emerald">Bandwidth Burst & Queue Rate-Limit Calculator</span>
-                        <span class="text-[10px] text-slate-500">PPP Profile / Simple Queue</span>
+                        <span class="text-xs font-semibold text-purple-300">MikroTik Queue Burst Calculator</span>
+                        <button onclick="copyBurstRateLimit()" class="px-2.5 py-1 rounded bg-purple-500/20 border border-purple-500/40 text-purple-200 text-[11px] cursor-pointer">
+                            Copy Rate-Limit
+                        </button>
                     </div>
                     <div class="grid grid-cols-3 gap-2 text-[11px]">
                         <div>
-                            <label class="block text-[10px] text-slate-400 mb-0.5">Max-Limit (Mbps)</label>
-                            <input type="number" id="nt-burst-max" value="10" min="1" oninput="calculateBurst()"
-                                class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-white focus:border-noc-cyan focus:outline-none">
+                            <label class="block text-[10px] text-slate-400">Max-Limit (Mbps)</label>
+                            <input type="number" id="nt-burst-max" value="10" oninput="calculateBurst()" class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-white">
                         </div>
                         <div>
-                            <label class="block text-[10px] text-slate-400 mb-0.5">Burst-Limit (Mbps)</label>
-                            <input type="number" id="nt-burst-limit" value="20" min="1" oninput="calculateBurst()"
-                                class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-cyan-300 focus:border-noc-cyan focus:outline-none">
+                            <label class="block text-[10px] text-slate-400">Burst-Limit (Mbps)</label>
+                            <input type="number" id="nt-burst-limit" value="20" oninput="calculateBurst()" class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-cyan-300">
                         </div>
                         <div>
-                            <label class="block text-[10px] text-slate-400 mb-0.5">Burst-Time (Detik)</label>
-                            <input type="number" id="nt-burst-time" value="16" min="2" oninput="calculateBurst()"
-                                class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-amber-300 focus:border-noc-cyan focus:outline-none">
+                            <label class="block text-[10px] text-slate-400">Burst-Time (Detik)</label>
+                            <input type="number" id="nt-burst-time" value="16" oninput="calculateBurst()" class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-amber-300">
                         </div>
-                    </div>
-                    <div class="flex justify-end">
-                        <button onclick="copyBurstRateLimit()" class="px-2.5 py-1 rounded bg-noc-emerald text-slate-950 font-bold text-[11px] flex items-center gap-1 cursor-pointer">
-                            <i data-lucide="copy" class="w-3 h-3"></i> Copy Rate-Limit
-                        </button>
                     </div>
                     <div id="nt-burst-result" class="bg-[#060911] border border-noc-border rounded-lg p-2.5 text-[11px] space-y-1"></div>
                 </div>
 
-                <!-- Tool 4: OLT & Fiber Optic PON Power Budget Calculator -->
+                <!-- Tool 4: OLT & Fiber Optic PON Optical Power Budget Calculator -->
                 <div id="nt-panel-pon" class="hidden bg-noc-bg border border-noc-border rounded-lg p-3 space-y-2.5 font-mono">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-purple-400">OLT & Fiber Optic PON Optical Budget</span>
-                        <span class="text-[10px] text-slate-500">PLC & Ratio FBT</span>
+                        <span class="text-xs font-semibold text-noc-cyan flex items-center gap-1.5">
+                            <i data-lucide="radio" class="w-3.5 h-3.5"></i>
+                            OLT & Fiber Optic PON Optical Budget
+                        </span>
+                        <span class="text-[10px] text-slate-500">1490nm Downstream</span>
                     </div>
                     <div class="grid grid-cols-2 gap-2 text-[11px]">
                         <div>
-                            <label class="block text-[10px] text-slate-400 mb-0.5">Tx Power SFP OLT (dBm)</label>
-                            <select id="pon-tx-power" onchange="calculatePonBudget()"
-                                class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-cyan-300">
-                                <option value="3">+3.0 dBm (PX20+ / B+)</option>
-                                <option value="5" selected>+5.0 dBm (PX20++ / C+)</option>
-                                <option value="7">+7.0 dBm (PX20+++ / C++)</option>
-                                <option value="9">+9.0 dBm (C+++ High Power)</option>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Tx Power Input / SFP</label>
+                            <select id="pon-tx-power" onchange="togglePonCustomTx(); calculatePonBudget()"
+                                class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-emerald-400">
+                                <option value="3">SFP B+ (+3.0 dBm)</option>
+                                <option value="5" selected>SFP C+ (+5.0 dBm)</option>
+                                <option value="7">SFP C++ (+7.0 dBm)</option>
+                                <option value="custom">Custom Tx / Sisa Trunk (dBm)</option>
                             </select>
                         </div>
                         <div>
@@ -848,20 +885,36 @@
                             <input type="number" id="pon-distance" value="3" min="0" step="0.5" oninput="calculatePonBudget()"
                                 class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-white">
                         </div>
+                        <div id="pon-custom-tx-field" class="hidden col-span-2">
+                            <label class="block text-[10px] text-cyan-300 mb-0.5">Nilai Custom Tx Power / Input Trunk Estafet (dBm)</label>
+                            <input type="number" id="pon-custom-tx-val" value="-3.5" step="0.1" oninput="calculatePonBudget()"
+                                placeholder="Contoh: +4.5 atau -3.5"
+                                class="w-full bg-[#060911] border border-cyan-500/40 rounded px-2 py-1 text-white focus:border-noc-cyan focus:outline-none">
+                        </div>
                         <div class="col-span-2">
-                            <label class="block text-[10px] text-amber-300 mb-0.5">Splitter Ratio / FBT (Estafet / Unbalanced)</label>
+                            <label class="block text-[10px] text-amber-300 mb-0.5">Splitter Ratio / FBT Pasaran (Kode Warna Drop vs Trunk)</label>
                             <select id="pon-ratio" onchange="calculatePonBudget()"
-                                class="w-full bg-[#060911] border border-amber-500/40 rounded px-2 py-1 text-amber-300">
-                                <option value="0|0" selected>Tidak Pakai Ratio (Langsung PLC)</option>
-                                <option value="10.5|0.6">Ratio 10 : 90 (Drop -10.5 dB / Trunk -0.6 dB)</option>
-                                <option value="8.8|0.9">Ratio 15 : 85 (Drop -8.8 dB / Trunk -0.9 dB)</option>
-                                <option value="7.3|1.1">Ratio 20 : 80 (Drop -7.3 dB / Trunk -1.1 dB)</option>
-                                <option value="6.3|1.4">Ratio 25 : 75 (Drop -6.3 dB / Trunk -1.4 dB)</option>
-                                <option value="5.5|1.7">Ratio 30 : 70 (Drop -5.5 dB / Trunk -1.7 dB)</option>
-                                <option value="4.7|2.0">Ratio 35 : 65 (Drop -4.7 dB / Trunk -2.0 dB)</option>
-                                <option value="4.2|2.4">Ratio 40 : 60 (Drop -4.2 dB / Trunk -2.4 dB)</option>
-                                <option value="3.7|2.9">Ratio 45 : 55 (Drop -3.7 dB / Trunk -2.9 dB)</option>
-                                <option value="3.4|3.4">Ratio 50 : 50 (Seimbang -3.4 dB / -3.4 dB)</option>
+                                class="w-full bg-[#060911] border border-amber-500/40 rounded px-2 py-1 text-white">
+                                <option value="0|0|none|none" selected style="background:#060911;color:#94a3b8;">⚪ Tidak Pakai Ratio (Langsung PLC)</option>
+                                <option value="20.5|0.15|#f43f5e|#3b82f6" style="background:#060911;color:#fda4af;">🔴 1% Drop (-20.5 dB) / 🔵 99% Trunk (-0.15 dB)</option>
+                                <option value="17.5|0.20|#f97316|#3b82f6" style="background:#060911;color:#fdba74;">🟠 2% Drop (-17.5 dB) / 🔵 98% Trunk (-0.20 dB)</option>
+                                <option value="15.7|0.25|#eab308|#3b82f6" style="background:#060911;color:#fde047;">🟡 3% Drop (-15.7 dB) / 🔵 97% Trunk (-0.25 dB)</option>
+                                <option value="14.5|0.30|#84cc16|#3b82f6" style="background:#060911;color:#bef264;">🟢 4% Drop (-14.5 dB) / 🔵 96% Trunk (-0.30 dB)</option>
+                                <option value="13.5|0.35|#10b981|#3b82f6" style="background:#060911;color:#6ee7b7;">💚 5% Drop (-13.5 dB) / 🔵 95% Trunk (-0.35 dB)</option>
+                                <option value="12.7|0.40|#14b8a6|#3b82f6" style="background:#060911;color:#5eead4;">💠 6% Drop (-12.7 dB) / 🔵 94% Trunk (-0.40 dB)</option>
+                                <option value="12.0|0.45|#06b6d4|#3b82f6" style="background:#060911;color:#67e8f9;">🩵 7% Drop (-12.0 dB) / 🔵 93% Trunk (-0.45 dB)</option>
+                                <option value="11.5|0.50|#38bdf8|#3b82f6" style="background:#060911;color:#7dd3fc;">🔷 8% Drop (-11.5 dB) / 🔵 92% Trunk (-0.50 dB)</option>
+                                <option value="11.0|0.55|#60a5fa|#3b82f6" style="background:#060911;color:#93c5fd;">🔹 9% Drop (-11.0 dB) / 🔵 91% Trunk (-0.55 dB)</option>
+                                <option value="10.5|0.60|#8b5cf6|#3b82f6" style="background:#060911;color:#c4b5fd;">🟣 10% Drop (-10.5 dB) / 🔵 90% Trunk (-0.60 dB)</option>
+                                <option value="9.8|0.70|#a855f7|#3b82f6" style="background:#060911;color:#d8b4fe;">🟪 12% Drop (-9.8 dB) / 🔵 88% Trunk (-0.70 dB)</option>
+                                <option value="8.8|0.90|#d946ef|#3b82f6" style="background:#060911;color:#f0abfc;">🩷 15% Drop (-8.8 dB) / 🔵 85% Trunk (-0.90 dB)</option>
+                                <option value="7.3|1.10|#ec4899|#3b82f6" style="background:#060911;color:#f9a8d4;">🌸 20% Drop (-7.3 dB) / 🔵 80% Trunk (-1.10 dB)</option>
+                                <option value="6.3|1.40|#fb7185|#06b6d4" style="background:#060911;color:#fda4af;">🌺 25% Drop (-6.3 dB) / 🩵 75% Trunk (-1.40 dB)</option>
+                                <option value="5.5|1.70|#f59e0b|#06b6d4" style="background:#060911;color:#fcd34d;">🟡 30% Drop (-5.5 dB) / 🩵 70% Trunk (-1.70 dB)</option>
+                                <option value="4.7|2.00|#eab308|#10b981" style="background:#060911;color:#fef08a;">🟨 35% Drop (-4.7 dB) / 🟢 65% Trunk (-2.00 dB)</option>
+                                <option value="4.2|2.40|#a3e635|#10b981" style="background:#060911;color:#d9f99d;">🟩 40% Drop (-4.2 dB) / 🟢 60% Trunk (-2.40 dB)</option>
+                                <option value="3.7|2.90|#34d399|#10b981" style="background:#060911;color:#a7f3d0;">✳️ 45% Drop (-3.7 dB) / 🟢 55% Trunk (-2.90 dB)</option>
+                                <option value="3.4|3.40|#ffffff|#ffffff" style="background:#060911;color:#f8fafc;">⚪ 50% : ⚪ 50% (Seimbang -3.40 dB / -3.40 dB)</option>
                             </select>
                         </div>
                         <div>
@@ -1732,6 +1785,7 @@
                 calculateSubnet();
                 generateLoadBalanceScript();
                 calculateBurst();
+                togglePonCustomTx();
                 calculatePonBudget();
             } else if (baseTab === 'snippets') {
                 renderSnippetVault();
@@ -1781,7 +1835,6 @@
                 prof.uploadedFileName = file.name;
                 prof.uploadedFileSize = file.size;
 
-                // Ekstrak metadata otomatis dari header /export
                 const rosMatch = text.match(/by RouterOS\s+([^\r\n]+)/i);
                 const modelMatch = text.match(/#\s*model\s*=\s*([^\r\n]+)/i);
                 const idMatch = text.match(/\/system identity[\s\S]*?set name="?([^"\r\n]+)"?/i);
@@ -1896,7 +1949,6 @@
             const findings = [];
 
             if (text.trim()) {
-                // 1. Cek /ip service tidak aman
                 if (/\/ip service[\s\S]*?(telnet|ftp|www|api)[^\r\n]*disabled=no/i.test(text) ||
                     (/\/ip service/i.test(text) && !/set telnet disabled=yes/i.test(text))) {
                     findings.push({
@@ -1907,7 +1959,6 @@
                     });
                 }
 
-                // 2. Cek Open DNS Resolver
                 if (/allow-remote-requests=yes/i.test(text) && !/dst-port=53[\s\S]*?action=drop/i.test(text)) {
                     findings.push({
                         severity: 'crit',
@@ -1917,7 +1968,6 @@
                     });
                 }
 
-                // 3. Cek Firewall Input Chain
                 if (!/chain=input[\s\S]*?action=drop/i.test(text)) {
                     findings.push({
                         severity: 'warn',
@@ -1927,7 +1977,6 @@
                     });
                 }
 
-                // 4. Cek Konflik FastTrack vs Simple Queue
                 if (/action=fasttrack-connection/i.test(text) && /\/queue simple/i.test(text)) {
                     findings.push({
                         severity: 'warn',
@@ -1937,7 +1986,6 @@
                     });
                 }
 
-                // 5. Cek NAT Masquerade tanpa out-interface
                 if (/action=masquerade\s+chain=srcnat\s*$/im.test(text)) {
                     findings.push({
                         severity: 'warn',
@@ -1997,7 +2045,6 @@
             showToast(`${lastAnalyzerFindings.length} temuan diterapkan ke Checklist Audit!`, 'success');
         }
 
-        // .RSC Workspace Fixer Helpers
         function renderFixedRscStats() {
             const prof = getActiveProfile();
             const txt = prof.fixedScript || '';
@@ -2265,7 +2312,6 @@
             showToast('File Basic Config .rsc diunduh!', 'success');
         }
 
-        // Bulk PPPoE & Hotspot Generator
         function toggleBulkCustomPass() {
             const mode = document.getElementById('bulk-pass-mode')?.value;
             const field = document.getElementById('bulk-custom-pass-field');
@@ -2333,7 +2379,6 @@
             showToast('File batch user .rsc diunduh!', 'success');
         }
 
-        // VPN & Tunnel Site-to-Site Wizard
         function generateVpnTunnelScript() {
             const isV7 = (appState.rosMode || 'v7') === 'v7';
             let proto = document.getElementById('vpn-proto')?.value || (isV7 ? 'wireguard' : 'l2tp');
@@ -2548,12 +2593,39 @@
             }
         }
 
+        function togglePonCustomTx() {
+            const mode = document.getElementById('pon-tx-power')?.value;
+            const field = document.getElementById('pon-custom-tx-field');
+            if (!field) return;
+            if (mode === 'custom') {
+                field.classList.remove('hidden');
+            } else {
+                field.classList.add('hidden');
+            }
+        }
+
+        function applyTrunkToNextHop(trunkDbm) {
+            const txSel = document.getElementById('pon-tx-power');
+            const customInput = document.getElementById('pon-custom-tx-val');
+            if (!txSel || !customInput) return;
+            txSel.value = 'custom';
+            togglePonCustomTx();
+            customInput.value = trunkDbm;
+            calculatePonBudget();
+            showToast(`Sisa daya Trunk (${trunkDbm > 0 ? '+' + trunkDbm : trunkDbm} dBm) diterapkan sebagai Tx Input estafet berikutnya!`, 'info');
+        }
+
         function calculatePonBudget() {
-            const tx = Number(document.getElementById('pon-tx-power')?.value) || 5;
+            const txRaw = document.getElementById('pon-tx-power')?.value || '5';
+            const tx = txRaw === 'custom'
+                ? (parseFloat(document.getElementById('pon-custom-tx-val')?.value) || 0)
+                : (parseFloat(txRaw) || 5);
             const km = Math.max(0, Number(document.getElementById('pon-distance')?.value) || 0);
-            const ratioRaw = (document.getElementById('pon-ratio')?.value || '0|0').split('|').map(Number);
-            const ratioDropLoss = ratioRaw[0] || 0;
-            const ratioTrunkLoss = ratioRaw[1] || 0;
+            const ratioParts = (document.getElementById('pon-ratio')?.value || '0|0|none|none').split('|');
+            const ratioDropLoss = Number(ratioParts[0]) || 0;
+            const ratioTrunkLoss = Number(ratioParts[1]) || 0;
+            const dropColor = ratioParts[2] || 'none';
+            const trunkColor = ratioParts[3] || 'none';
             const sp1 = Number(document.getElementById('pon-split1')?.value) || 0;
             const sp2 = Number(document.getElementById('pon-split2')?.value) || 0;
             const conn = Math.max(0, Number(document.getElementById('pon-connectors')?.value) || 0);
@@ -2564,11 +2636,9 @@
             const connLoss = conn * 0.5;
             const baseLoss = sp1 + sp2 + fiberLoss + connLoss;
 
-            // Jalur Drop (Port persentase kecil menuju ODP lokal)
             const totalDropLoss = Math.round((baseLoss + ratioDropLoss) * 100) / 100;
             const rxDropOnu = Math.round((tx - totalDropLoss) * 100) / 100;
 
-            // Jalur Trunk (Port persentase besar diteruskan ke ODP estafet berikutnya)
             const outTrunkPower = Math.round((tx - fiberLoss - connLoss - ratioTrunkLoss) * 100) / 100;
 
             let statusLabel = 'IDEAL / AMAN';
@@ -2584,17 +2654,34 @@
                 statusCls = 'text-noc-amber border-amber-500/40 bg-amber-950/30';
             }
 
+            const dropBadgeHtml = dropColor !== 'none'
+                ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold border" style="border-color:${dropColor}66;background:${dropColor}22;color:${dropColor};">● Kaki Drop (-${ratioDropLoss} dB)</span>`
+                : '';
+
             const ratioTrunkHtml = ratioDropLoss > 0
-                ? `<div class="flex items-center justify-between pt-1 border-t border-noc-border/60">
-                       <span class="text-slate-400">Sisa Daya Jalur Trunk (Estafet):</span>
-                       <strong class="text-amber-300">${outTrunkPower > 0 ? '+' + outTrunkPower : outTrunkPower} dBm</strong>
+                ? `<div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-noc-border/60">
+                       <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold border" style="border-color:${trunkColor}66;background:${trunkColor}22;color:${trunkColor};">● Kaki Trunk (-${ratioTrunkLoss} dB)</span>
+                       <div class="flex items-center gap-1.5">
+                           <strong style="color:${trunkColor};">${outTrunkPower > 0 ? '+' + outTrunkPower : outTrunkPower} dBm</strong>
+                           <button onclick="applyTrunkToNextHop(${outTrunkPower})" title="Gunakan sisa daya Trunk ini sebagai Input Tx tiang berikutnya"
+                               class="px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-[9px] cursor-pointer">
+                               Lanjut Estafet →
+                           </button>
+                       </div>
                    </div>`
                 : '';
 
             resBox.innerHTML = `
                 <div class="flex items-center justify-between">
-                    <span class="text-slate-400">Total Redaman Jalur Pelanggan:</span>
-                    <strong class="text-white">-${totalDropLoss} dB</strong>
+                    <span class="text-slate-400">Tx Input Awal:</span>
+                    <strong class="text-cyan-300">${tx > 0 ? '+' + tx : tx} dBm</strong>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-400">Total Redaman Pelanggan:</span>
+                    <div class="flex items-center gap-1.5">
+                        ${dropBadgeHtml}
+                        <strong class="text-white">-${totalDropLoss} dB</strong>
+                    </div>
                 </div>
                 <div class="flex items-center justify-between">
                     <span class="text-slate-400">Estimasi Rx Power di ONT/ONU:</span>
@@ -3008,7 +3095,6 @@
             switchRightTab(appState.activeRightTab || 'analyzer', false);
         }
 
-        // Offline / Online Badge & Service Worker Registration
         function updateNetworkBadge() {
             const badge = document.getElementById('offline-ready-badge');
             if (!badge) return;
@@ -3023,7 +3109,6 @@
         }
 
         function registerOfflineCache() {
-            // Dynamic PWA Web App Manifest untuk Add to Home Screen Mobile
             const manifestLink = document.getElementById('pwa-manifest-link');
             if (manifestLink) {
                 const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#060911"/><rect x="8" y="8" width="112" height="112" rx="22" fill="none" stroke="#06b6d4" stroke-width="6"/><text x="64" y="76" font-family="monospace" font-weight="bold" font-size="44" fill="#06b6d4" text-anchor="middle">&gt;_</text></svg>`;
