@@ -63,6 +63,16 @@
             0%, 100% { transform: scaleY(0.35); }
             50% { transform: scaleY(1); }
         }
+        @keyframes fiberPulseDown {
+            0% { top: -35%; opacity: 0.2; }
+            50% { opacity: 1; }
+            100% { top: 105%; opacity: 0.2; }
+        }
+        @keyframes fiberPulseRight {
+            0% { left: -35%; opacity: 0.2; }
+            50% { opacity: 1; }
+            100% { left: 105%; opacity: 0.2; }
+        }
         .noc-sweep-beam {
             animation: headerCyberSweep 4.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
         }
@@ -72,6 +82,12 @@
         .noc-eq-bar {
             transform-origin: bottom;
             animation: eqBar 1.2s ease-in-out infinite;
+        }
+        .fiber-beam-down {
+            animation: fiberPulseDown 1.6s linear infinite;
+        }
+        .fiber-beam-right {
+            animation: fiberPulseRight 1.6s linear infinite;
         }
         @media (max-width: 640px) {
             input, select, textarea { font-size: 16px !important; }
@@ -458,37 +474,37 @@
                     </div>
                 </div>
 
-                <!-- Diff Viewer Box (Toggleable) -->
-                <div id="rsc-diff-container" class="hidden flex-col bg-[#060911] border border-purple-500/40 rounded-lg p-2.5 max-h-[180px] overflow-y-auto font-mono text-[11px]">
-                    <div class="flex items-center justify-between mb-1.5 pb-1 border-b border-noc-border">
-                        <span class="text-purple-300 font-semibold">Perbandingan Perubahan (Asli vs Fix Patch)</span>
-                        <button onclick="toggleRscDiffView()" class="text-slate-400 hover:text-white text-[10px] cursor-pointer">Tutup</button>
+                <!-- Diff Viewer Box (Hidden by default) -->
+                <div id="rsc-diff-container" class="hidden flex-col bg-noc-bg border border-purple-500/40 rounded-lg p-2.5 gap-1.5 max-h-44 overflow-y-auto font-mono text-[11px]">
+                    <div class="flex items-center justify-between text-[10px] text-purple-300 font-semibold">
+                        <span>Perbandingan Baris Bermasalah (-) vs Perbaikan (+)</span>
+                        <button onclick="toggleRscDiffView()" class="text-slate-400 hover:text-white cursor-pointer">Tutup</button>
                     </div>
-                    <div id="rsc-diff-output" class="space-y-0.5"></div>
+                    <div id="rsc-diff-output" class="space-y-1"></div>
                 </div>
 
-                <!-- Two-Column Editor: Source .RSC vs Fixed .RSC -->
-                <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-2.5 min-h-[250px]">
+                <!-- Dual Editor: Source .RSC vs Fixed .RSC -->
+                <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3 min-h-[260px]">
                     <div class="flex flex-col bg-noc-bg border border-noc-border rounded-lg p-2.5">
-                        <div class="flex items-center justify-between mb-1.5 font-mono text-[11px]">
-                            <span class="text-slate-300 font-semibold">1. .RSC Asli (Target Audit)</span>
-                            <span id="rsc-src-badge" class="text-[10px] text-slate-500">0 baris</span>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[11px] font-mono font-semibold text-slate-300">.RSC Asli (Source)</span>
+                            <span id="rsc-src-badge" class="text-[10px] font-mono text-slate-500">0 baris</span>
                         </div>
                         <textarea id="rsc-workspace-source" oninput="syncRawScriptFromTextarea(this.value)"
                             placeholder="Isi file .rsc asli akan tampil di sini..."
                             class="flex-1 w-full bg-[#060911] border border-noc-border rounded p-2 font-mono text-[11px] text-slate-300 focus:border-noc-cyan focus:outline-none resize-none"></textarea>
                     </div>
                     <div class="flex flex-col bg-noc-bg border border-emerald-500/30 rounded-lg p-2.5">
-                        <div class="flex items-center justify-between mb-1.5 font-mono text-[11px]">
-                            <span class="text-noc-emerald font-semibold">2. .RSC Fix & Patch (Siap Import)</span>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[11px] font-mono font-semibold text-noc-emerald">.RSC Fix / Patch Siap Eksekusi</span>
                             <div class="flex items-center gap-2">
-                                <span id="rsc-fixed-stats" class="text-[10px] text-slate-400">0 baris</span>
-                                <button onclick="copyFixedRscToClipboard()" class="text-noc-cyan hover:underline text-[10px] cursor-pointer">Copy</button>
-                                <button onclick="clearFixedRsc()" class="text-noc-rose hover:underline text-[10px] cursor-pointer">Clear</button>
+                                <span id="rsc-fixed-stats" class="text-[10px] font-mono text-slate-400">0 baris</span>
+                                <button onclick="copyFixedRscToClipboard()" class="text-[10px] font-mono text-noc-cyan hover:underline cursor-pointer">Copy</button>
+                                <button onclick="clearFixedRsc()" class="text-[10px] font-mono text-noc-rose hover:underline cursor-pointer">Clear</button>
                             </div>
                         </div>
                         <textarea id="rsc-workspace-fixed" oninput="updateFixedRscText(this.value)"
-                            placeholder="Tempel skrip perbaikan dari chat atau klik Auto-Fix Patch..."
+                            placeholder="Klik 'Auto-Fix Patch' untuk membuat skrip perbaikan otomatis, atau tempel skrip perbaikan dari Chat AI di sini..."
                             class="flex-1 w-full bg-[#060911] border border-noc-border rounded p-2 font-mono text-[11px] text-emerald-400 focus:border-noc-emerald focus:outline-none resize-none"></textarea>
                     </div>
                 </div>
@@ -775,7 +791,7 @@
             <!-- GROUP 3: NETWORK & FIBER CALCULATORS -->
             <!-- ===================================================================== -->
 
-            <!-- SUB-TAB 3: NET TOOLS (SUBNETTING, LB PCC, BURST, OLT PON) -->
+            <!-- SUB-TAB 3: NET TOOLS (SUBNETTING, LB PCC, BURST, OLT PON, SIMULASI) -->
             <div id="rtab-panel-nettools" class="hidden flex-1 flex-col p-3 sm:p-4 overflow-y-auto gap-3">
 
                 <!-- Tool 1: IP Subnet & CIDR Calculator -->
@@ -948,17 +964,70 @@
                     </div>
                     <div id="pon-budget-result" class="bg-[#060911] border border-noc-border rounded-lg p-2.5 text-[11px] space-y-1.5"></div>
                 </div>
+
+                <!-- Tool 5: Simulasi Redaman Lapangan (Dynamic Interactive FTTH Node Builder) -->
+                <div id="nt-panel-ponsim" class="hidden flex-col gap-3">
+                    <div class="bg-noc-bg border border-noc-border rounded-lg p-3 space-y-2.5 font-mono">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-noc-emerald flex items-center gap-1.5">
+                                <i data-lucide="workflow" class="w-3.5 h-3.5"></i>
+                                Simulasi & Builder Jalur Redaman Lapangan (Dinamis)
+                            </span>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button onclick="copyPonRoadmapText()" title="Salin ringkasan teks roadmap untuk WhatsApp/Telegram"
+                                    class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-noc-border text-slate-200 text-[10px] cursor-pointer">
+                                    Copy Teks
+                                </button>
+                                <button onclick="exportPonRoadmapJson()" title="Backup / Export file Roadmap (.JSON) agar dapat diedit kembali"
+                                    class="px-2 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-noc-cyan font-semibold text-[10px] flex items-center gap-1 cursor-pointer">
+                                    <i data-lucide="download" class="w-3 h-3"></i> Export Roadmap
+                                </button>
+                                <button onclick="document.getElementById('import-pon-roadmap-input').click()" title="Muat / Import file Roadmap (.JSON) untuk diedit kembali"
+                                    class="px-2 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-noc-emerald font-semibold text-[10px] flex items-center gap-1 cursor-pointer">
+                                    <i data-lucide="upload" class="w-3 h-3"></i> Import Roadmap
+                                </button>
+                                <input type="file" id="import-pon-roadmap-input" accept=".json" class="hidden" onchange="importPonRoadmapJson(event)">
+                                <button onclick="resetPonSimDefaults()" title="Kosongkan semua blok dan mulai bangun dari awal"
+                                    class="px-2 py-1 rounded bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/30 text-noc-rose text-[10px] cursor-pointer">
+                                    Reset
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Toolbar Tambah Node Dinamis -->
+                        <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-noc-border/70 text-[10px]">
+                            <span class="text-slate-400">Klik <strong class="text-cyan-300">+</strong> untuk bercabang atau ikon <strong class="text-slate-200">− / +</strong> untuk minimize blok agar jalur kabel terlihat jelas.</span>
+                            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                                <button onclick="setAllPonNodesCollapsed(true)"
+                                    class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-noc-border text-slate-300 cursor-pointer">
+                                    Minimize Semua
+                                </button>
+                                <button onclick="setAllPonNodesCollapsed(false)"
+                                    class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-noc-border text-slate-300 cursor-pointer">
+                                    Expand Semua
+                                </button>
+                                <button onclick="addChildPonNode('root', 'trunk')"
+                                    class="px-2.5 py-1 rounded-md bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-semibold flex items-center gap-1 cursor-pointer">
+                                    + Tambah Jalur Utama dari OLT
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Interactive Diagram Canvas -->
+                    <div id="pon-sim-diagram-box" class="bg-[#060911] border border-cyan-500/30 rounded-xl p-3 overflow-x-auto"></div>
+                </div>
             </div>
 
             <!-- ===================================================================== -->
             <!-- GROUP 4: SECURITY & FIELD OPERATIONS -->
             <!-- ===================================================================== -->
 
-            <!-- SUB-TAB 4A: VLAN & OLT TRUNK MAPPER -->
+            <!-- SUB-TAB 4A: VLAN & PORT MAPPER -->
             <div id="rtab-panel-vlan" class="hidden flex-1 flex-col p-3 sm:p-4 overflow-y-auto gap-3">
-                <div class="bg-noc-bg border border-noc-border rounded-lg p-3 space-y-2 font-mono">
+                <div class="bg-noc-bg border border-noc-border rounded-lg p-3 space-y-2.5 font-mono">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-noc-cyan">Bridge VLAN Filtering & OLT Trunk Wizard</span>
+                        <span class="text-xs font-semibold text-sky-400">Bridge VLAN Filtering & OLT Trunk Generator</span>
                         <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-noc-amber border border-amber-500/30">Gunakan Safe Mode (Ctrl+X)</span>
                     </div>
                     <div class="grid grid-cols-2 gap-2 text-[11px]">
@@ -967,31 +1036,31 @@
                             <input type="text" id="vlan-bridge" value="bridge-vlan" oninput="generateVlanScript()" class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-white">
                         </div>
                         <div>
-                            <label class="block text-[10px] text-slate-400">Port Trunk ke OLT / Switch</label>
+                            <label class="block text-[10px] text-slate-400">Port Trunk OLT / Switch</label>
                             <input type="text" id="vlan-trunk-port" value="sfp-sfpplus1" oninput="generateVlanScript()" class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-cyan-300">
                         </div>
                         <div>
-                            <label class="block text-[10px] text-slate-400">VLAN ID PPPoE / Hotspot</label>
-                            <input type="text" id="vlan-pppoe-id" value="100" oninput="generateVlanScript()" class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-emerald-400">
+                            <label class="block text-[10px] text-slate-400">VLAN ID PPPoE / Pelanggan</label>
+                            <input type="number" id="vlan-pppoe-id" value="100" oninput="generateVlanScript()" class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-emerald-400">
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-400">VLAN ID Management OLT</label>
-                            <input type="text" id="vlan-mgmt-id" value="99" oninput="generateVlanScript()" class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-amber-300">
+                            <input type="number" id="vlan-mgmt-id" value="99" oninput="generateVlanScript()" class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-amber-300">
                         </div>
                         <div>
-                            <label class="block text-[10px] text-slate-400">IP Management Router</label>
+                            <label class="block text-[10px] text-slate-400">IP Gateway VLAN Mgmt</label>
                             <input type="text" id="vlan-mgmt-ip" value="10.99.99.1/24" oninput="generateVlanScript()" class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-white">
                         </div>
                         <div>
-                            <label class="block text-[10px] text-slate-400">Access Port (Untagged)</label>
+                            <label class="block text-[10px] text-slate-400">Port Access Mgmt (Untagged)</label>
                             <input type="text" id="vlan-access-port" value="ether5" oninput="generateVlanScript()" class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-white">
                         </div>
                     </div>
                 </div>
-                <div class="flex-1 flex flex-col bg-noc-bg border border-cyan-500/30 rounded-lg p-3 min-h-[200px]">
+                <div class="flex-1 flex flex-col bg-noc-bg border border-sky-500/30 rounded-lg p-3 min-h-[210px]">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-mono font-semibold text-white">Skrip Bridge VLAN Filtering</span>
-                        <button onclick="copyVlanScript()" class="px-2.5 py-1 rounded bg-noc-cyan text-slate-950 font-mono font-bold text-[11px] flex items-center gap-1 cursor-pointer">
+                        <span class="text-xs font-mono font-semibold text-white">Output Skrip Bridge VLAN</span>
+                        <button onclick="copyVlanScript()" class="px-2.5 py-1 rounded bg-sky-500 text-slate-950 font-mono font-bold text-[11px] flex items-center gap-1 cursor-pointer">
                             <i data-lucide="copy" class="w-3 h-3"></i> Copy VLAN Script
                         </button>
                     </div>
@@ -999,10 +1068,10 @@
                 </div>
             </div>
 
-            <!-- SUB-TAB 4B: FIREWALL RAW & QOS PCQ WIZARD -->
+            <!-- SUB-TAB 4B: FIREWALL RAW & QOS PCQ -->
             <div id="rtab-panel-fwqos" class="hidden flex-1 flex-col p-3 sm:p-4 overflow-y-auto gap-3">
-                <div class="bg-noc-bg border border-noc-border rounded-lg p-3 space-y-2 font-mono">
-                    <span class="text-xs font-semibold text-noc-emerald block">Firewall RAW Anti-DDoS & Queue Tree PCQ</span>
+                <div class="bg-noc-bg border border-noc-border rounded-lg p-3 space-y-2.5 font-mono">
+                    <span class="text-xs font-semibold text-noc-rose block">Firewall RAW Anti-DDoS & Queue Tree PCQ</span>
                     <div class="grid grid-cols-2 gap-2 text-[11px]">
                         <div>
                             <label class="block text-[10px] text-slate-400">Interface WAN</label>
@@ -1013,33 +1082,32 @@
                             <input type="text" id="fw-lan-if" value="bridge-lan" oninput="generateFwQosScript()" class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-white">
                         </div>
                         <div>
-                            <label class="block text-[10px] text-slate-400">Total Bandwidth Download</label>
+                            <label class="block text-[10px] text-slate-400">Total Download ISP</label>
                             <input type="text" id="fw-max-down" value="100M" oninput="generateFwQosScript()" class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-cyan-300">
                         </div>
                         <div>
-                            <label class="block text-[10px] text-slate-400">Total Bandwidth Upload</label>
+                            <label class="block text-[10px] text-slate-400">Total Upload ISP</label>
                             <input type="text" id="fw-max-up" value="100M" oninput="generateFwQosScript()" class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-emerald-400">
                         </div>
                     </div>
                 </div>
-                <div class="flex-1 flex flex-col bg-noc-bg border border-emerald-500/30 rounded-lg p-3 min-h-[200px]">
+                <div class="flex-1 flex flex-col bg-noc-bg border border-rose-500/30 rounded-lg p-3 min-h-[210px]">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-mono font-semibold text-white">Skrip RAW Protection & PCQ Queue Tree</span>
-                        <button onclick="copyFwQosScript()" class="px-2.5 py-1 rounded bg-noc-emerald text-slate-950 font-mono font-bold text-[11px] flex items-center gap-1 cursor-pointer">
-                            <i data-lucide="copy" class="w-3 h-3"></i> Copy FW/QoS
+                        <span class="text-xs font-mono font-semibold text-white">Output Skrip Firewall RAW & PCQ</span>
+                        <button onclick="copyFwQosScript()" class="px-2.5 py-1 rounded bg-noc-rose text-white font-mono font-bold text-[11px] flex items-center gap-1 cursor-pointer">
+                            <i data-lucide="copy" class="w-3 h-3"></i> Copy FW & QoS
                         </button>
                     </div>
                     <textarea id="fwqos-script-output" readonly class="flex-1 w-full bg-[#060911] border border-noc-border rounded p-2.5 font-mono text-[11px] text-emerald-400 resize-none"></textarea>
                 </div>
             </div>
 
-            <!-- SUB-TAB 4C: SNIPPET VAULT (BANK SKRIP SIAP PAKAI) -->
+            <!-- SUB-TAB 4C: SNIPPET VAULT -->
             <div id="rtab-panel-snippets" class="hidden flex-1 flex-col p-3 sm:p-4 overflow-y-auto gap-3">
-                <div class="relative">
-                    <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5"></i>
+                <div class="flex items-center gap-2">
                     <input type="text" id="snippet-search-input" oninput="renderSnippetVault()"
-                        placeholder="Cari skrip (contoh: isolir, netcut, telegram, game, bruteforce)..."
-                        class="w-full bg-noc-bg border border-noc-border rounded-lg pl-8 pr-3 py-1.5 font-mono text-xs text-white focus:border-noc-cyan focus:outline-none">
+                        placeholder="Cari skrip (isolir, anti-netcut, telegram, pisah trafik game)..."
+                        class="flex-1 bg-noc-bg border border-noc-border rounded-lg px-3 py-1.5 font-mono text-xs text-white focus:border-noc-cyan focus:outline-none">
                 </div>
                 <div id="snippet-vault-list" class="flex-1 overflow-y-auto space-y-2.5"></div>
             </div>
@@ -1048,23 +1116,21 @@
             <div id="rtab-panel-logrca" class="hidden flex-1 flex-col p-3 sm:p-4 overflow-y-auto gap-3">
                 <div class="flex flex-col gap-1.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-mono font-semibold text-noc-amber">Paste Output <code class="text-white">/log print</code> MikroTik:</span>
-                        <button onclick="analyzeRouterLogs()" class="px-2.5 py-1 rounded bg-amber-500/20 border border-amber-500/40 text-noc-amber font-mono text-[11px] cursor-pointer">
+                        <span class="text-xs font-mono font-semibold text-noc-rose">Paste Output <code class="text-white">/log print</code> MikroTik:</span>
+                        <button onclick="analyzeRouterLogs()" class="px-2.5 py-1 rounded bg-rose-500/20 border border-rose-500/40 text-noc-rose font-mono text-[11px] cursor-pointer">
                             Analisa Log
                         </button>
                     </div>
-                    <textarea id="log-raw-input" rows="4" oninput="updateLogData('rawLog', this.value); analyzeRouterLogs()"
-                        placeholder="Tempel baris log router di sini untuk mendeteksi bruteforce, PPPoE disconnect storm, atau loop..."
-                        class="w-full bg-[#060911] border border-noc-border rounded-lg p-2 font-mono text-[11px] text-slate-200 focus:border-noc-amber focus:outline-none"></textarea>
+                    <textarea id="log-raw-input" rows="5" oninput="updateLogData('rawLog', this.value); analyzeRouterLogs()"
+                        placeholder="Tempelkan baris log error/disconnect/login failure dari MikroTik..."
+                        class="w-full bg-[#060911] border border-noc-border rounded-lg p-2.5 font-mono text-[11px] text-slate-200 focus:border-noc-rose focus:outline-none"></textarea>
                 </div>
-
                 <div id="log-analysis-results" class="bg-noc-bg border border-noc-border rounded-lg p-2.5 space-y-1.5 text-xs"></div>
-
-                <div class="flex-1 flex flex-col gap-1">
-                    <label class="text-xs font-mono font-semibold text-noc-cyan">Catatan Root Cause Analysis (RCA) & Tindakan Perbaikan:</label>
-                    <textarea id="rca-notes-input" rows="4" oninput="updateLogData('rcaNote', this.value)"
-                        placeholder="Tulis akar masalah & tindakan (otomatis terlampir ke Laporan AI)..."
-                        class="flex-1 w-full bg-[#060911] border border-noc-border rounded-lg p-2.5 font-mono text-[11px] text-emerald-300 focus:border-noc-cyan focus:outline-none"></textarea>
+                <div class="flex-1 flex flex-col gap-1.5">
+                    <label class="text-xs font-mono font-semibold text-amber-300">Catatan Root Cause Analysis (RCA) — Ikut Masuk Laporan:</label>
+                    <textarea id="rca-notes-input" oninput="updateLogData('rcaNote', this.value)"
+                        placeholder="Tuliskan penyebab utama gangguan & tindakan perbaikan di lapangan..."
+                        class="flex-1 w-full bg-[#060911] border border-noc-border rounded-lg p-2.5 font-mono text-[11px] text-amber-200 focus:border-noc-amber focus:outline-none resize-none"></textarea>
                 </div>
             </div>
 
@@ -1284,6 +1350,9 @@
 
         function saveState() {
             try {
+                if (typeof ponSimState !== 'undefined') {
+                    appState.ponSimState = ponSimState;
+                }
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
             } catch (e) {
                 console.warn('Gagal menyimpan state:', e);
@@ -1333,7 +1402,15 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && parsed.profiles && Object.keys(parsed.profiles).length > 0) {
-                        appState = { ...appState, ...parsed };
+                        appState = {
+                            ...appState,
+                            ...parsed,
+                            activeRightTab: parsed.activeRightTab || 'analyzer',
+                            leftPanelHidden: typeof parsed.leftPanelHidden === 'boolean' ? parsed.leftPanelHidden : true
+                        };
+                        if (parsed.ponSimState && typeof parsed.ponSimState === 'object') {
+                            ponSimState = parsed.ponSimState;
+                        }
                     }
                 }
             } catch (e) {
@@ -1676,7 +1753,8 @@
                     { id: 'nettools:subnet', label: 'IP Subnet', icon: 'network' },
                     { id: 'nettools:lb', label: 'LB / Failover', icon: 'git-merge' },
                     { id: 'nettools:burst', label: 'Queue Burst', icon: 'gauge' },
-                    { id: 'nettools:pon', label: 'OLT / PON Redaman', icon: 'radio' }
+                    { id: 'nettools:pon', label: 'OLT / PON Redaman', icon: 'radio' },
+                    { id: 'nettools:ponsim', label: 'Simulasi Redaman', icon: 'workflow' }
                 ]
             },
             secops: {
@@ -1787,6 +1865,7 @@
                 calculateBurst();
                 togglePonCustomTx();
                 calculatePonBudget();
+                renderPonFieldSimulation();
             } else if (baseTab === 'snippets') {
                 renderSnippetVault();
             } else if (baseTab === 'logrca') {
@@ -2445,20 +2524,629 @@
         }
 
         // =========================================================================
-        // 8. NETWORK & FIBER CALCULATORS (SUBNET, LB, BURST, OLT PON)
+        // 8. NETWORK & FIBER CALCULATORS (SUBNET, LB, BURST, OLT PON, SIMULASI)
         // =========================================================================
         function switchNetTool(toolId) {
-            ['subnet', 'lb', 'burst', 'pon'].forEach(t => {
+            ['subnet', 'lb', 'burst', 'pon', 'ponsim'].forEach(t => {
                 const panel = document.getElementById(`nt-panel-${t}`);
                 if (!panel) return;
                 if (t === toolId) {
                     panel.classList.remove('hidden');
-                    if (t === 'lb') panel.classList.add('flex');
+                    if (t === 'lb' || t === 'ponsim') panel.classList.add('flex');
                 } else {
                     panel.classList.add('hidden');
                     panel.classList.remove('flex');
                 }
             });
+        }
+
+        const PON_SPLIT_OPTIONS = [
+            { val: '0|0|Bypass|bypass', label: 'Bypass / Tanpa Splitter (0 dB)' },
+            { val: '3.7|0|PLC 1:2|plc', label: 'PLC 1:2 (-3.7 dB)' },
+            { val: '7.3|0|PLC 1:4|plc', label: 'PLC 1:4 (-7.3 dB)' },
+            { val: '10.5|0|PLC 1:8|plc', label: 'PLC 1:8 (-10.5 dB)' },
+            { val: '13.7|0|PLC 1:16|plc', label: 'PLC 1:16 (-13.7 dB)' },
+            { val: '17.1|0|PLC 1:32|plc', label: 'PLC 1:32 (-17.1 dB)' },
+            { val: '20.5|0.15|Ratio 1:99|ratio', label: 'Ratio 1:99 (Drop -20.5 / Trunk -0.15 dB)' },
+            { val: '17.5|0.20|Ratio 2:98|ratio', label: 'Ratio 2:98 (Drop -17.5 / Trunk -0.20 dB)' },
+            { val: '15.7|0.25|Ratio 3:97|ratio', label: 'Ratio 3:97 (Drop -15.7 / Trunk -0.25 dB)' },
+            { val: '13.5|0.35|Ratio 5:95|ratio', label: 'Ratio 5:95 (Drop -13.5 / Trunk -0.35 dB)' },
+            { val: '10.5|0.60|Ratio 10:90|ratio', label: 'Ratio 10:90 (Drop -10.5 / Trunk -0.60 dB)' },
+            { val: '8.8|0.90|Ratio 15:85|ratio', label: 'Ratio 15:85 (Drop -8.8 / Trunk -0.90 dB)' },
+            { val: '7.3|1.10|Ratio 20:80|ratio', label: 'Ratio 20:80 (Drop -7.3 / Trunk -1.10 dB)' },
+            { val: '6.3|1.40|Ratio 25:75|ratio', label: 'Ratio 25:75 (Drop -6.3 / Trunk -1.40 dB)' },
+            { val: '5.5|1.70|Ratio 30:70|ratio', label: 'Ratio 30:70 (Drop -5.5 / Trunk -1.70 dB)' },
+            { val: '4.2|2.40|Ratio 40:60|ratio', label: 'Ratio 40:60 (Drop -4.2 / Trunk -2.40 dB)' },
+            { val: '3.4|3.40|Ratio 50:50|ratio', label: 'Ratio 50:50 (Drop -3.4 / Trunk -3.40 dB)' }
+        ];
+
+        function createDefaultPonSimState() {
+            return {
+                oltName: 'OLT-POP-01 / PON-1',
+                txPower: 5,
+                cableSpec: 'ADSS 12 Core',
+                collapsed: false,
+                children: [
+                    {
+                        id: 'n_odc_1',
+                        type: 'odc',
+                        portRole: 'trunk',
+                        name: 'ODC-TIANG-04 (Ratio 20:80)',
+                        distKm: 1.5,
+                        splices: 2,
+                        split: '7.3|1.10|Ratio 20:80|ratio',
+                        note: 'Splitter Ratio 20:80',
+                        collapsed: false,
+                        children: [
+                            {
+                                id: 'n_odp_1',
+                                type: 'odp',
+                                portRole: 'drop',
+                                name: 'ODP-MELATI-01 (Kaki Drop 20%)',
+                                distKm: 0.2,
+                                splices: 2,
+                                split: '10.5|0|PLC 1:8|plc',
+                                note: 'ODP 8 Port',
+                                collapsed: false,
+                                children: [
+                                    {
+                                        id: 'n_ont_1',
+                                        type: 'ont',
+                                        portRole: 'drop',
+                                        name: 'ONT-001 (Rumah Pak Budi)',
+                                        distKm: 0.12,
+                                        splices: 2,
+                                        split: '0|0|Bypass|bypass',
+                                        note: 'Dual-Band AC',
+                                        collapsed: false,
+                                        children: []
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'n_odp_2',
+                                type: 'odp',
+                                portRole: 'trunk',
+                                name: 'ODP-ANGGREK-02 (Estafet Trunk 80%)',
+                                distKm: 1.2,
+                                splices: 2,
+                                split: '10.5|0|PLC 1:8|plc',
+                                note: 'ODP 8 Port Estafet',
+                                collapsed: false,
+                                children: [
+                                    {
+                                        id: 'n_ont_2',
+                                        type: 'ont',
+                                        portRole: 'drop',
+                                        name: 'ONT-002 (Ibu Siti)',
+                                        distKm: 0.15,
+                                        splices: 2,
+                                        split: '0|0|Bypass|bypass',
+                                        note: 'Single-Band',
+                                        collapsed: false,
+                                        children: []
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            };
+        }
+
+        let ponSimState = createDefaultPonSimState();
+
+        function findPonNodeById(nodeId, list = ponSimState.children) {
+            for (const item of (list || [])) {
+                if (item.id === nodeId) return item;
+                if (item.children && item.children.length > 0) {
+                    const found = findPonNodeById(nodeId, item.children);
+                    if (found) return found;
+                }
+            }
+            return null;
+        }
+
+        function addChildPonNode(parentId, portRole = 'drop', nodeType = 'odc') {
+            const newId = 'pon_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+            let defaultName = 'ODC-BARU (Ratio 20:80)';
+            let defaultDist = 1.0;
+            let defaultSplit = '7.3|1.10|Ratio 20:80|ratio';
+            let defaultNote = 'Splitter Ratio';
+
+            if (nodeType === 'odp') {
+                defaultName = portRole === 'trunk' ? 'ODP-ESTAFET-BARU' : 'ODP-DROP-BARU';
+                defaultDist = portRole === 'trunk' ? 0.8 : 0.2;
+                defaultSplit = '10.5|0|PLC 1:8|plc';
+                defaultNote = 'ODP 8 Port';
+            } else if (nodeType === 'ont') {
+                defaultName = 'ONT-PELANGGAN-BARU';
+                defaultDist = 0.15;
+                defaultSplit = '0|0|Bypass|bypass';
+                defaultNote = 'Modem ONT Pelanggan';
+            }
+
+            const newNode = {
+                id: newId,
+                type: nodeType,
+                portRole,
+                name: defaultName,
+                distKm: defaultDist,
+                splices: 2,
+                split: defaultSplit,
+                note: defaultNote,
+                collapsed: false,
+                children: []
+            };
+
+            if (parentId === 'root') {
+                ponSimState.children.push(newNode);
+            } else {
+                const parent = findPonNodeById(parentId);
+                if (!parent) return;
+                if (!parent.children) parent.children = [];
+                parent.children.push(newNode);
+            }
+            saveState();
+            renderPonFieldSimulation();
+            showToast(`Blok ${nodeType.toUpperCase()} ditambahkan!`, 'success');
+        }
+
+        function deletePonTreeNode(nodeId) {
+            const removeRec = (list) => {
+                if (!list) return false;
+                const idx = list.findIndex(item => item.id === nodeId);
+                if (idx !== -1) {
+                    list.splice(idx, 1);
+                    return true;
+                }
+                for (const item of list) {
+                    if (removeRec(item.children)) return true;
+                }
+                return false;
+            };
+            if (removeRec(ponSimState.children)) {
+                saveState();
+                renderPonFieldSimulation();
+                showToast('Blok & cabangnya dihapus.', 'info');
+            }
+        }
+
+        function resetPonSimDefaults() {
+            ponSimState = {
+                oltName: 'OLT-POP-01 / PON-1',
+                txPower: 5,
+                cableSpec: 'ADSS 12 Core',
+                collapsed: false,
+                children: []
+            };
+            saveState();
+            renderPonFieldSimulation();
+            showToast('Kanvas dikosongkan. Silakan bangun jalur dari awal!', 'info');
+        }
+
+        function togglePonNodeCollapse(nodeId) {
+            if (nodeId === 'root') {
+                ponSimState.collapsed = !ponSimState.collapsed;
+            } else {
+                const node = findPonNodeById(nodeId);
+                if (node) node.collapsed = !node.collapsed;
+            }
+            saveState();
+            renderPonFieldSimulation();
+        }
+
+        function setAllPonNodesCollapsed(state) {
+            ponSimState.collapsed = state;
+            const applyRec = (list) => {
+                (list || []).forEach(item => {
+                    item.collapsed = state;
+                    if (item.children) applyRec(item.children);
+                });
+            };
+            applyRec(ponSimState.children);
+            saveState();
+            renderPonFieldSimulation();
+        }
+
+        function updatePonSimOlt(field, val) {
+            if (field === 'txPower') ponSimState.txPower = parseFloat(val) || 0;
+            else ponSimState[field] = val;
+            saveState();
+            renderPonFieldSimulation();
+        }
+
+        function updatePonTreeNode(nodeId, field, val) {
+            const node = findPonNodeById(nodeId);
+            if (!node) return;
+            if (field === 'distKm') node.distKm = Math.max(0, parseFloat(val) || 0);
+            else if (field === 'splices') node.splices = Math.max(0, parseInt(val, 10) || 0);
+            else node[field] = val;
+            saveState();
+            renderPonFieldSimulation();
+        }
+
+        function copyPonRoadmapText() {
+            if (window._lastPonRoadmapText && copyToClipboardFallback(window._lastPonRoadmapText)) {
+                showToast('Teks Roadmap & Simulasi Redaman Lapangan disalin!', 'success');
+            }
+        }
+
+        function exportPonRoadmapJson() {
+            const payload = {
+                format: 'sofyans-terminal-ftth-roadmap',
+                version: '1.0',
+                exportedAt: new Date().toISOString(),
+                roadmap: ponSimState
+            };
+            const slug = (ponSimState.oltName || 'roadmap-ftth')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-|-$/g, '') || 'roadmap-ftth';
+            const filename = `roadmap-ftth-${slug}-${new Date().toISOString().slice(0, 10)}.json`;
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`File "${filename}" berhasil di-export!`, 'success');
+        }
+
+        function importPonRoadmapJson(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const importedData = parsed?.roadmap && typeof parsed.roadmap === 'object'
+                        ? parsed.roadmap
+                        : (parsed && Array.isArray(parsed.children) ? parsed : null);
+
+                    if (importedData && Array.isArray(importedData.children)) {
+                        ponSimState = {
+                            oltName: importedData.oltName || 'OLT-POP-01 / PON-1',
+                            txPower: typeof importedData.txPower === 'number' ? importedData.txPower : 5,
+                            cableSpec: importedData.cableSpec || 'ADSS 12 Core',
+                            collapsed: !!importedData.collapsed,
+                            children: importedData.children
+                        };
+                        saveState();
+                        renderPonFieldSimulation();
+                        showToast(`Roadmap "${file.name}" berhasil dimuat & siap diedit kembali!`, 'success');
+                    } else {
+                        showToast('Format file JSON Roadmap tidak valid.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Gagal membaca file JSON Roadmap.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function renderPonFieldSimulation() {
+            const box = document.getElementById('pon-sim-diagram-box');
+            if (!box) return;
+
+            const fmt = (v) => (v > 0 ? `+${v.toFixed(2)}` : v.toFixed(2));
+            const startPower = ponSimState.txPower;
+            let totalClients = 0;
+            let okClients = 0;
+
+            const roadmapLines = [
+                `ROADMAP & SIMULASI REDAMAN CABANG FTTH`,
+                `[OLT] ${ponSimState.oltName} | Tx: ${fmt(startPower)} dBm (${ponSimState.cableSpec})`
+            ];
+
+            function renderBranchNodes(nodes, incomingPower, depth = 0, prefixStr = '') {
+                if (!nodes || nodes.length === 0) return '';
+                return nodes.map((node, idx) => {
+                    const isLastSibling = idx === nodes.length - 1;
+                    const splitParts = (node.split || '0|0|Bypass|bypass').split('|');
+                    const dropSplitLoss = node.type === 'ont' ? 0 : (parseFloat(splitParts[0]) || 0);
+                    const trunkSplitLoss = node.type === 'ont' ? 0 : (parseFloat(splitParts[1]) || 0);
+                    const splitLabel = splitParts[2] || 'Bypass';
+                    const splitMode = splitParts[3] || 'bypass';
+                    const isRatio = splitMode === 'ratio';
+
+                    const fiberLoss = node.distKm * 0.35;
+                    const spliceLoss = node.splices * 0.5;
+                    const linkLoss = fiberLoss + spliceLoss;
+
+                    const pwrIn = incomingPower - linkLoss;
+                    const pwrOutDrop = pwrIn - dropSplitLoss;
+                    const pwrOutTrunk = isRatio ? (pwrIn - trunkSplitLoss) : pwrOutDrop;
+
+                    const isOnt = node.type === 'ont';
+                    if (isOnt) {
+                        totalClients++;
+                        if (pwrOutDrop >= -24 && pwrOutDrop <= -8) okClients++;
+                    }
+
+                    const roleBadge = node.portRole === 'trunk'
+                        ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 text-[9px] font-bold">● KONEKTOR TRUNK</span>`
+                        : `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[9px] font-bold">● KONEKTOR DROP</span>`;
+
+                    let cardStyle = 'border-amber-500/45 bg-amber-950/20';
+                    let typeBadge = '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold">BOX ODC / RATIO</span>';
+                    let beamClass = node.portRole === 'trunk'
+                        ? 'from-transparent via-sky-400 to-cyan-300 shadow-[0_0_8px_#38bdf8]'
+                        : 'from-transparent via-rose-400 to-amber-300 shadow-[0_0_8px_#fb7185]';
+
+                    if (node.type === 'odp') {
+                        cardStyle = 'border-sky-500/45 bg-sky-950/20';
+                        typeBadge = '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[9px] font-bold">BOX ODP TIANG</span>';
+                    } else if (isOnt) {
+                        typeBadge = '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold">ONT PELANGGAN</span>';
+                        if (pwrOutDrop < -27) {
+                            cardStyle = 'border-rose-500/70 bg-rose-950/30';
+                            beamClass = 'from-transparent via-rose-500 to-rose-300 shadow-[0_0_8px_#f43f5e]';
+                        } else if (pwrOutDrop < -24 || pwrOutDrop > -8) {
+                            cardStyle = 'border-amber-500/70 bg-amber-950/30';
+                            beamClass = 'from-transparent via-amber-400 to-amber-200 shadow-[0_0_8px_#f59e0b]';
+                        } else {
+                            cardStyle = 'border-emerald-500/60 bg-emerald-950/25';
+                            beamClass = 'from-transparent via-emerald-400 to-cyan-300 shadow-[0_0_8px_#10b981]';
+                        }
+                    }
+
+                    let signalPill = '';
+                    if (isOnt) {
+                        if (pwrOutDrop < -27) signalPill = `<span class="px-1.5 py-0.5 rounded bg-noc-rose text-white text-[9px] font-bold">KRITIS / LOS</span>`;
+                        else if (pwrOutDrop < -24) signalPill = `<span class="px-1.5 py-0.5 rounded bg-noc-amber text-slate-950 text-[9px] font-bold">WARNING TIPIS</span>`;
+                        else if (pwrOutDrop > -8) signalPill = `<span class="px-1.5 py-0.5 rounded bg-noc-amber text-slate-950 text-[9px] font-bold">OVERLOAD</span>`;
+                        else signalPill = `<span class="px-1.5 py-0.5 rounded bg-noc-emerald text-slate-950 text-[9px] font-bold">IDEAL / AMAN</span>`;
+                    }
+
+                    let connectorButtons = '';
+                    if (node.type === 'odc') {
+                        connectorButtons = `
+                            <div class="flex flex-wrap items-center gap-1 pt-1.5 border-t border-noc-border/60 text-[9px]">
+                                <span class="text-slate-400 mr-0.5">Cabangkan:</span>
+                                <button onclick="addChildPonNode('${node.id}', 'drop', 'odp')"
+                                    class="px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 font-semibold cursor-pointer">
+                                    + Drop ke ODP
+                                </button>
+                                <button onclick="addChildPonNode('${node.id}', 'drop', 'ont')"
+                                    class="px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 font-semibold cursor-pointer">
+                                    + Drop ke ONT
+                                </button>
+                                <button onclick="addChildPonNode('${node.id}', 'trunk', 'odc')"
+                                    class="px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200 font-semibold cursor-pointer">
+                                    + Trunk ke ODC/Ratio
+                                </button>
+                                <button onclick="addChildPonNode('${node.id}', 'trunk', 'odp')"
+                                    class="px-2 py-0.5 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 font-semibold cursor-pointer">
+                                    + Trunk ke ODP
+                                </button>
+                            </div>
+                        `;
+                    } else if (node.type === 'odp') {
+                        connectorButtons = `
+                            <div class="flex flex-wrap items-center gap-1 pt-1.5 border-t border-noc-border/60 text-[9px]">
+                                <span class="text-slate-400 mr-0.5">Port ODP:</span>
+                                <button onclick="addChildPonNode('${node.id}', 'drop', 'ont')"
+                                    class="px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 font-semibold cursor-pointer">
+                                    + Tambah Pelanggan ONT
+                                </button>
+                                ${isRatio ? `
+                                <button onclick="addChildPonNode('${node.id}', 'trunk', 'odp')"
+                                    class="px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200 font-semibold cursor-pointer">
+                                    + Estafet Trunk ODP
+                                </button>` : ''}
+                            </div>
+                        `;
+                    }
+
+                    const treeConnectorChar = isLastSibling ? '└──' : '├──';
+                    const nextPrefix = prefixStr + (isLastSibling ? '    ' : '│   ');
+                    const powerSummaryTxt = isOnt
+                        ? `Rx ONT: ${fmt(pwrOutDrop)} dBm`
+                        : (isRatio
+                            ? `Out Drop: ${fmt(pwrOutDrop)} dBm | Out Trunk: ${fmt(pwrOutTrunk)} dBm`
+                            : `Out Splitter (${splitLabel}): ${fmt(pwrOutDrop)} dBm`);
+
+                    roadmapLines.push(
+                        `${prefixStr}${treeConnectorChar} [${node.portRole.toUpperCase()} -> ${node.type.toUpperCase()}] ${node.name} (Kabel ${node.distKm}Km, ${node.splices} Splice) | In: ${fmt(pwrIn)} dBm -> ${powerSummaryTxt}`
+                    );
+
+                    const childrenHtml = (node.children || []).map((child) => {
+                        const branchPower = (!isOnt && isRatio && child.portRole === 'trunk') ? pwrOutTrunk : pwrOutDrop;
+                        return renderBranchNodes([child], branchPower, depth + 1, nextPrefix);
+                    }).join('');
+
+                    const isCollapsed = !!node.collapsed;
+                    const collapseBtnHtml = `
+                        <button onclick="togglePonNodeCollapse('${node.id}')" title="${isCollapsed ? 'Perluas Detail Form Blok' : 'Minimize Blok agar Jalur Kabel Terlihat'}"
+                            class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-noc-border text-cyan-300 text-[10px] font-bold cursor-pointer">
+                            ${isCollapsed ? '+ Detail' : '− Minimize'}
+                        </button>
+                    `;
+
+                    if (isCollapsed) {
+                        const compactPowerHtml = isOnt
+                            ? `<span class="font-bold ${pwrOutDrop < -27 ? 'text-noc-rose' : (pwrOutDrop < -24 ? 'text-noc-amber' : 'text-noc-emerald')}">${fmt(pwrOutDrop)} dBm</span>`
+                            : (isRatio
+                                ? `<span class="text-rose-300">Drop: <b>${fmt(pwrOutDrop)}</b></span> <span class="text-slate-600">|</span> <span class="text-sky-300">Trunk: <b>${fmt(pwrOutTrunk)}</b></span>`
+                                : `<span class="text-noc-emerald">Out: <b>${fmt(pwrOutDrop)} dBm</b></span>`
+                            );
+
+                        return `
+                            <div class="relative ${depth > 0 ? 'pl-4 sm:pl-5 ml-2 border-l-2 border-slate-700/80' : ''} pt-0.5">
+                                <div class="flex items-center gap-2 py-0.5">
+                                    <div class="relative w-7 h-1 bg-slate-800 rounded-full overflow-hidden shrink-0">
+                                        <div class="fiber-beam-right absolute top-0 h-full w-3.5 bg-gradient-to-r ${beamClass}"></div>
+                                    </div>
+                                    ${roleBadge}
+                                    <span class="text-[9px] text-slate-400 truncate">${node.distKm} Km • ${node.splices} Splice (-${linkLoss.toFixed(2)} dB)</span>
+                                </div>
+
+                                <div class="px-2.5 py-1.5 rounded-lg border ${cardStyle} flex flex-wrap items-center justify-between gap-2 transition">
+                                    <div class="flex items-center gap-1.5 min-w-0">
+                                        ${typeBadge}
+                                        <span class="font-bold text-white truncate max-w-[160px] sm:max-w-[230px]">${escapeHtml(node.name)}</span>
+                                        ${signalPill}
+                                    </div>
+                                    <div class="flex items-center gap-2 text-[10px] shrink-0">
+                                        ${compactPowerHtml}
+                                        ${collapseBtnHtml}
+                                        <button onclick="deletePonTreeNode('${node.id}')" title="Hapus Blok & Cabangnya"
+                                            class="px-1.5 py-0.5 rounded bg-rose-950/70 hover:bg-rose-900 text-noc-rose text-[10px] cursor-pointer">✕</button>
+                                    </div>
+                                </div>
+
+                                ${childrenHtml}
+                            </div>
+                        `;
+                    }
+
+                    const splitSelectHtml = isOnt ? '' : `
+                        <div>
+                            <label class="block text-[9px] text-slate-400">Splitter / Ratio</label>
+                            <select onchange="updatePonTreeNode('${node.id}', 'split', this.value)"
+                                class="w-full bg-[#060911] border border-noc-border rounded px-1.5 py-1 text-[10px] text-amber-300 focus:outline-none">
+                                ${PON_SPLIT_OPTIONS.map(opt => `<option value="${opt.val}" ${opt.val === node.split ? 'selected' : ''}>${opt.label}</option>`).join('')}
+                            </select>
+                        </div>
+                    `;
+
+                    const outputTelemetryHtml = isOnt
+                        ? `<span class="text-slate-400">Rx Terima ONT: <strong class="text-xs ${pwrOutDrop < -27 ? 'text-noc-rose' : (pwrOutDrop < -24 ? 'text-noc-amber' : 'text-noc-emerald')}">${fmt(pwrOutDrop)} dBm</strong></span>`
+                        : (isRatio
+                            ? `<div class="flex flex-wrap items-center gap-2">
+                                   <span class="text-rose-300">Out Drop: <strong>${fmt(pwrOutDrop)} dBm</strong></span>
+                                   <span class="text-sky-300">Out Trunk: <strong>${fmt(pwrOutTrunk)} dBm</strong></span>
+                               </div>`
+                            : `<span class="text-slate-400">Out Port PLC: <strong class="text-noc-emerald">${fmt(pwrOutDrop)} dBm</strong></span>`
+                        );
+
+                    return `
+                        <div class="relative ${depth > 0 ? 'pl-4 sm:pl-5 ml-2 border-l-2 border-slate-700/80' : ''} pt-1">
+                            <div class="flex items-center gap-2 py-1">
+                                <div class="relative w-6 h-1 bg-slate-800 rounded-full overflow-hidden shrink-0">
+                                    <div class="fiber-beam-right absolute top-0 h-full w-3 bg-gradient-to-r ${beamClass}"></div>
+                                </div>
+                                ${roleBadge}
+                                <span class="text-[9px] text-slate-400 truncate">Kabel ${node.distKm} Km + ${node.splices} Splice (-${linkLoss.toFixed(2)} dB)</span>
+                            </div>
+
+                            <div class="p-2.5 rounded-xl border ${cardStyle} space-y-2 transition">
+                                <div class="flex flex-wrap items-center justify-between gap-1">
+                                    <div class="flex items-center gap-1.5">
+                                        ${typeBadge}
+                                        ${signalPill}
+                                    </div>
+                                    <div class="flex items-center gap-1">
+                                        ${collapseBtnHtml}
+                                        <button onclick="deletePonTreeNode('${node.id}')" title="Hapus Blok & Cabangnya"
+                                            class="px-1.5 py-0.5 rounded bg-rose-950/70 hover:bg-rose-900 text-noc-rose text-[10px] cursor-pointer">✕ Hapus</button>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                    <input type="text" value="${escapeHtml(node.name)}" onchange="updatePonTreeNode('${node.id}', 'name', this.value)"
+                                        placeholder="Nama / Kode Lokasi..."
+                                        class="bg-[#060911] border border-noc-border rounded px-2 py-1 text-[11px] font-bold text-white focus:border-noc-cyan focus:outline-none">
+                                    <input type="text" value="${escapeHtml(node.note || '')}" onchange="updatePonTreeNode('${node.id}', 'note', this.value)"
+                                        placeholder="Keterangan Port / Pelanggan..."
+                                        class="bg-[#060911] border border-noc-border rounded px-2 py-1 text-[10px] text-slate-300 focus:border-noc-cyan focus:outline-none">
+                                </div>
+
+                                <div class="grid grid-cols-2 ${isOnt ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-1.5">
+                                    <div>
+                                        <label class="block text-[9px] text-slate-400">Jarak Kabel (Km)</label>
+                                        <input type="number" step="0.05" min="0" value="${node.distKm}" onchange="updatePonTreeNode('${node.id}', 'distKm', this.value)"
+                                            class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-[10px] text-cyan-300 focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[9px] text-slate-400">Sambungan / Konektor</label>
+                                        <input type="number" min="0" max="30" value="${node.splices}" onchange="updatePonTreeNode('${node.id}', 'splices', this.value)"
+                                            class="w-full bg-[#060911] border border-noc-border rounded px-2 py-1 text-[10px] text-white focus:outline-none">
+                                    </div>
+                                    ${splitSelectHtml}
+                                </div>
+
+                                <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-noc-border/60 text-[10px]">
+                                    <span class="text-slate-400">In: <strong class="text-white">${fmt(pwrIn)} dBm</strong></span>
+                                    ${outputTelemetryHtml}
+                                </div>
+
+                                ${connectorButtons}
+                            </div>
+
+                            ${childrenHtml}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const treeHtml = renderBranchNodes(ponSimState.children, startPower, 0, '');
+            const rootCollapsed = !!ponSimState.collapsed;
+
+            const rootHtml = rootCollapsed
+                ? `
+                    <div class="px-2.5 py-1.5 rounded-lg bg-noc-panel border-2 border-noc-cyan text-white shadow-md flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-noc-cyan text-[9px] font-bold">0. OLT</span>
+                            <span class="font-bold text-white">${escapeHtml(ponSimState.oltName)}</span>
+                            <span class="text-[10px] text-slate-400">(${escapeHtml(ponSimState.cableSpec)})</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-cyan-300 font-bold text-[10px]">Tx: ${fmt(ponSimState.txPower)} dBm</span>
+                            <button onclick="togglePonNodeCollapse('root')"
+                                class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-noc-border text-cyan-300 text-[10px] font-bold cursor-pointer">
+                                + Detail
+                            </button>
+                        </div>
+                    </div>
+                `
+                : `
+                    <div class="p-2.5 rounded-xl bg-noc-panel border-2 border-noc-cyan text-white shadow-md space-y-1.5">
+                        <div class="flex items-center justify-between text-[9px] text-noc-cyan uppercase tracking-wider">
+                            <span>0. OLT / SUMBER OPTIK UTAMA</span>
+                            <div class="flex items-center gap-2">
+                                <span>${escapeHtml(ponSimState.cableSpec)}</span>
+                                <button onclick="togglePonNodeCollapse('root')"
+                                    class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-noc-border text-cyan-300 text-[10px] font-bold normal-case cursor-pointer">
+                                    − Minimize
+                                </button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-[11px]">
+                            <input type="text" value="${escapeHtml(ponSimState.oltName)}" onchange="updatePonSimOlt('oltName', this.value)"
+                                placeholder="Nama OLT / PON"
+                                class="bg-[#060911] border border-noc-border rounded px-2 py-1 text-white font-bold focus:border-noc-cyan focus:outline-none">
+                            <div class="flex items-center bg-[#060911] border border-noc-border rounded px-2 py-1">
+                                <span class="text-[9px] text-slate-400 mr-1">Tx:</span>
+                                <input type="number" step="0.5" value="${ponSimState.txPower}" onchange="updatePonSimOlt('txPower', this.value)"
+                                    class="w-full bg-transparent text-cyan-300 font-bold focus:outline-none">
+                                <span class="text-[9px] text-slate-400 ml-1">dBm</span>
+                            </div>
+                            <input type="text" value="${escapeHtml(ponSimState.cableSpec)}" onchange="updatePonSimOlt('cableSpec', this.value)"
+                                placeholder="Jenis Kabel"
+                                class="bg-[#060911] border border-noc-border rounded px-2 py-1 text-slate-300 focus:border-noc-cyan focus:outline-none">
+                        </div>
+                    </div>
+                `;
+
+            const html = `
+                <div class="font-mono text-[11px] space-y-2 min-w-[290px]">
+                    ${rootHtml}
+                    ${treeHtml || '<p class="text-slate-500 text-center py-4">Belum ada jalur distribusi. Klik "+ Tambah Jalur Utama dari OLT" di atas.</p>'}
+                    <div class="mt-2 p-2 rounded-lg bg-noc-panel border border-noc-border flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                        <span class="text-slate-400">Total Titik ONT Pelanggan Disimulasikan:</span>
+                        <strong class="text-noc-emerald">${okClients} / ${totalClients} ONT Sinyal Ideal (-8 s/d -24 dBm)</strong>
+                    </div>
+                </div>
+            `;
+
+            window._lastPonRoadmapText = roadmapLines.join('\n');
+            box.innerHTML = html;
         }
 
         function calculateSubnet() {
@@ -2995,6 +3683,7 @@
                 { type: 'TAB', label: '3. Calc: Load Balance PCC & Failover', run: () => switchRightTab('nettools:lb') },
                 { type: 'TAB', label: '3. Calc: Queue Burst Calculator', run: () => switchRightTab('nettools:burst') },
                 { type: 'TAB', label: '3. Calc: OLT & Fiber PON Optical Budget', run: () => switchRightTab('nettools:pon') },
+                { type: 'TAB', label: '3. Calc: Simulasi Redaman Lapangan (Diagram)', run: () => switchRightTab('nettools:ponsim') },
                 { type: 'TAB', label: '4. Sec/Ops: Bridge VLAN & OLT Trunk', run: () => switchRightTab('vlan') },
                 { type: 'TAB', label: '4. Sec/Ops: Firewall RAW & QoS PCQ', run: () => switchRightTab('fwqos') },
                 { type: 'TAB', label: '4. Sec/Ops: Snippet Vault (Bank Skrip)', run: () => switchRightTab('snippets') },
